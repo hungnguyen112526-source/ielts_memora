@@ -108,13 +108,14 @@ button[data-baseweb="tab"] { font-weight: 700; }
 .st-key-side_nav [data-testid^="stBaseButton-"] p { margin: 0; text-align: left !important; font-weight: inherit; }
 .st-key-side_nav [data-testid="stPageLink-NavLink"] { gap: .6rem; }
 .st-key-side_nav [data-testid="stIconMaterial"] { font-size: 1.25rem; width: 1.25rem; flex: 0 0 auto; }
-[class*="st-key-nav_reading_btn_"] [data-testid^="stBaseButton-"] { position: relative; padding-right: 2.2rem !important; }
-[class*="st-key-nav_reading_btn_"] [data-testid^="stBaseButton-"]::after { content: ""; position: absolute; right: 1.1rem; top: 50%;
-  width: 7px; height: 7px; margin-top: -8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: rotate(45deg); opacity: .6; transition: transform .15s ease; }
-.st-key-nav_reading_btn_open [data-testid^="stBaseButton-"]::after { transform: rotate(-135deg); margin-top: -2px; }
-.st-key-nav_reading_sub { gap: 2px !important; margin: 0 0 .25rem 1.55rem; padding-left: .35rem; border-left: 2px solid color-mix(in srgb, currentColor 13%, transparent); }
-.st-key-nav_reading_sub [data-testid^="stBaseButton-"] { font-weight: 600; font-size: .93rem; min-height: 36px; padding: .3rem .8rem !important; }
+.st-key-nav_reading [data-testid="stExpander"] summary { font-weight: 700; }
+.st-key-nav_reading summary > span { display: flex; align-items: center; width: 100%; }
+.st-key-nav_reading summary > span > span { order: 3; margin-left: auto; opacity: .6; }
+.st-key-nav_reading summary p::before { content: "menu_book"; font-family: var(--font-icons); font-weight: 400; font-size: 1.25rem; vertical-align: -0.28em; margin-right: .6rem; font-feature-settings: "liga"; }
+.st-key-nav_reading [data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] { gap: 2px !important; }
+.st-key-nav_reading [data-testid="stExpanderDetails"] { margin-left: 1.55rem; padding: 0 0 .25rem .35rem; gap: 2px; }
+.st-key-nav_reading [data-testid="stExpanderDetails"] [data-testid^="stBaseButton-"] { font-weight: 600; font-size: .93rem; min-height: 36px; padding: .3rem .8rem !important; transition: background-color var(--dur-fast, .15s) ease, transform var(--dur-fast, .15s) ease; }
+.st-key-nav_reading [data-testid="stExpanderDetails"] [data-testid^="stBaseButton-"]:hover { transform: translateX(2px); }
 .st-key-side_nav [class*="navsub-"][class*="-active"] [data-testid^="stBaseButton-"] { background: var(--m-accent-soft); color: var(--m-accent-text); font-weight: 700; }
 
 /* khối tài khoản + Đăng xuất nằm cuối sidebar */
@@ -141,7 +142,8 @@ button[data-baseweb="tab"] { font-weight: 700; }
 .memora-badge.doing { background: var(--m-doing-bg); color: var(--m-doing-text); }
 .memora-badge.todo { background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; opacity: .8; }
 .memora-bar { height: 8px; border-radius: 9999px; background: color-mix(in srgb, currentColor 13%, transparent); overflow: hidden; margin: 8px 0 2px; }
-.memora-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--m-accent), var(--m-accent2)); border-radius: 9999px; }
+.memora-bar i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--m-accent), var(--m-accent2)); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 9999px); animation: ux-bar .9s cubic-bezier(.2,.8,.2,1) .2s backwards; }
+@keyframes ux-bar { from { clip-path: inset(0 100% 0 0 round 9999px); } }
 .memora-series { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 1.6rem 0 .25rem; }
 .memora-series h3 { font-size: 1.15rem; margin: 0; padding: 0; }
 .memora-series > span { font-size: .8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--m-accent-soft); color: var(--m-accent-text); }
@@ -178,6 +180,32 @@ button[data-baseweb="tab"] { font-weight: 700; }
 /* thẻ tính năng ở Tổng quan: mô tả luôn chiếm đủ 6 dòng để các thẻ bằng nhau */
 .home-card-text { min-height: 9em; }
 @media (max-width: 1100px) { .home-card-text { min-height: 0; } }
+
+/* ---------- hiệu ứng chuyển (chỉ transform/opacity; tắt hẳn khi prefers-reduced-motion) ---------- */
+@keyframes ux-slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ux-fade { from { opacity: 0; } to { opacity: 1; } }
+/* mở nhóm Reading: các mục con trượt ra lần lượt */
+.st-key-nav_reading details[open] [data-testid="stExpanderDetails"] > [data-testid="stElementContainer"],
+.st-key-nav_reading details[open] [data-testid="stExpanderDetails"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { animation: ux-slide .26s cubic-bezier(.2,.8,.2,1) backwards; }
+.st-key-nav_reading details[open] [data-testid="stElementContainer"]:nth-child(2) { animation-delay: 40ms; }
+.st-key-nav_reading details[open] [data-testid="stElementContainer"]:nth-child(3) { animation-delay: 80ms; }
+.st-key-nav_reading details[open] [data-testid="stElementContainer"]:nth-child(4) { animation-delay: 120ms; }
+.st-key-nav_reading summary svg, .st-key-nav_reading summary [data-testid="stIconMaterial"]:last-child { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+/* trang đang chạy lại: nội dung cũ chỉ mờ nhẹ rồi hiện lại, không tối sầm */
+[data-testid="stMain"] [data-stale="true"] { opacity: .62 !important; transition: opacity .25s ease .12s !important; }
+/* vào trang: các khối cấp cao hiện dần, so le 50ms */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { animation: ux-fade .35s ease backwards; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :nth-child(2) { animation-delay: 50ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :nth-child(3) { animation-delay: 100ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :nth-child(4) { animation-delay: 150ms; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > :nth-child(n+5) { animation-delay: 200ms; }
+
+/* số liệu ở thẻ KPI nhô lên sau nhãn */
+[data-testid="stMetricValue"] { animation: ux-rise .6s cubic-bezier(.2,.8,.2,1) .18s backwards; }
+/* thẻ phía dưới màn hình hiện dần khi cuộn tới (chỉ trình duyệt hỗ trợ view timeline; nơi khác giữ hiệu ứng theo thời gian ở trên) */
+@supports (animation-timeline: view()) {
+  [class*="st-key-card-"], .memora-series { animation: ux-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
 
 /* ---------- chuyển động nhẹ ---------- */
 @keyframes ux-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

@@ -38,6 +38,15 @@
       --e-focus-bg: light-dark(oklch(54.6% 0.215 263 / .06), oklch(62.3% 0.2 259 / .15));
     }
     .dark { color-scheme: dark; }
+    /* Hiệu ứng engine: chỉ transform/opacity; prefers-reduced-motion ở dưới tắt hết */
+    @keyframes e-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes e-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes e-pulse { 50% { opacity: .5; } }
+    #modalOverlay:not(.hidden) { animation: e-fade .18s ease-out; }
+    #modalOverlay:not(.hidden) #modalBox { animation: e-pop .26s cubic-bezier(.2,.8,.2,1); }
+    #modalBox .rounded-2xl.p-4 { animation: e-pop .34s cubic-bezier(.2,.8,.2,1) .08s backwards; }
+    #modalBox .rounded-2xl.p-4 + .rounded-2xl.p-4 { animation-delay: .18s; }
+    .e-pulse { animation: e-pulse 1.4s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
     /* Khởi động: chưa nhận được đề thì không hiện khung trống (header "Orange/Reading"), chỉ hiện vòng chờ trên nền trong suốt */
     body.booting { background: transparent !important; }
@@ -608,6 +617,7 @@
       }
       disp.classList.toggle('text-rose-600', warn);
       disp.classList.toggle('dark:text-rose-400', warn);
+disp.classList.toggle('e-pulse', warn);
       const label = (PIDX !== null ? 'P' + (PIDX + 1) : '') + (limit === 0 ? (PIDX !== null ? ' ' : '') + '∞' : '');
       scope.textContent = label;
       scope.classList.toggle('hidden', !label);
@@ -1262,11 +1272,11 @@
       const leftCard = PIDX === null ? `
             <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4">
               <div class="text-xs font-semibold text-blue-600 dark:text-blue-400">IELTS Band Score</div>
-              <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">${r.band}</div>
+              <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1"><span data-count="${r.band}">${r.band}</span></div>
             </div>` : `
             <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4">
               <div class="text-xs font-semibold text-blue-600 dark:text-blue-400">Độ chính xác</div>
-              <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">${pct}<span class="text-lg font-bold opacity-70">%</span></div>
+              <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1"><span data-count="${pct}">${pct}</span><span class="text-lg font-bold opacity-70">%</span></div>
             </div>`;
 
       openModal(`
@@ -1279,7 +1289,7 @@
             ${leftCard}
             <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4">
               <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Số câu đúng</div>
-              <div class="text-4xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">${r.score}<span class="text-lg font-bold opacity-70">/${r.total}</span></div>
+              <div class="text-4xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1"><span data-count="${r.score}">${r.score}</span><span class="text-lg font-bold opacity-70">/${r.total}</span></div>
             </div>
           </div>
 
@@ -1316,9 +1326,27 @@
       openTest(currentTestIdx);
     }
 
+    /* Đếm tăng các số kết quả (phần tử có data-count). Tôn trọng prefers-reduced-motion. */
+    function runCountUp(root) {
+      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.querySelectorAll('[data-count]').forEach(el => {
+        const raw = el.getAttribute('data-count'), to = parseFloat(raw);
+        if (calm || !isFinite(to)) return;
+        const dec = (raw.split('.')[1] || '').length, t0 = performance.now(), dur = 800;
+        const step = now => {
+          const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
+          el.textContent = (to * e).toFixed(dec);
+          if (k < 1) requestAnimationFrame(step); else el.textContent = raw;
+        };
+        el.textContent = (0).toFixed(dec);
+        requestAnimationFrame(step);
+      });
+    }
+
     function openModal(html) {
       document.getElementById('modalBox').innerHTML = html;
       document.getElementById('modalOverlay').classList.remove('hidden');
+      runCountUp(document.getElementById('modalBox'));
     }
 
     function closeModal() {

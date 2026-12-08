@@ -38,30 +38,20 @@ READING_PAGE = "views/reading.py"
 
 
 def reading_nav(cur) -> None:
-    """Mục Reading ở sidebar: bấm để mở/đóng danh sách 4 mục con (Band 4–5.0, Band 5–6.5, Orange, Recent Actual Test)."""
+    """Nhóm Reading ở sidebar: st.expander mở/đóng ngay trong trình duyệt (không chạy lại script trên server),
+    nên không bị trễ hay làm mờ trang. Mục con (Band 4–5.0, Band 5–6.5, Orange, Recent Actual Test) vẫn điều hướng như cũ."""
     catalog = cat_mod.load_catalog()
     on_reading = cur == "reading"
-    flag = st.session_state.get("nav_reading_open")
-    is_open = on_reading if flag is None else bool(flag)
     active = current_category(catalog)["id"] if on_reading else None
     with st.container(key="nav_reading"):
-        with st.container(key=f"nav_reading_btn_{'open' if is_open else 'shut'}"):
-            if st.button("Reading", icon=":material/menu_book:", key="nav_reading_toggle", type="tertiary", width="stretch"):
-                if on_reading:
-                    st.session_state["nav_reading_open"] = not is_open
-                    st.rerun()
-                st.session_state["nav_reading_open"] = True
-                st.switch_page(READING_PAGE)
-        if is_open:
-            with st.container(key="nav_reading_sub"):
-                for c in catalog["categories"]:
-                    state = "active" if c["id"] == active else "idle"
-                    with st.container(key=f"navsub-{c['id']}-{state}"):
-                        if st.button(c["title"], key=f"nav_cat_{c['id']}", type="tertiary", width="stretch"):
-                            st.session_state["reading_cat"] = c["id"]
-                            st.session_state["nav_reading_open"] = True
-                            close_test()
-                            st.switch_page(READING_PAGE)
+        with st.expander("Reading", icon=":material/menu_book:", expanded=on_reading, key="nav_reading_exp"):
+            for c in catalog["categories"]:
+                state = "active" if c["id"] == active else "idle"
+                with st.container(key=f"navsub-{c['id']}-{state}"):
+                    if st.button(c["title"], key=f"nav_cat_{c['id']}", type="tertiary", width="stretch"):
+                        st.session_state["reading_cat"] = c["id"]
+                        close_test()
+                        st.switch_page(READING_PAGE)
 
 
 def render_nav(pages: list, container, current) -> None:

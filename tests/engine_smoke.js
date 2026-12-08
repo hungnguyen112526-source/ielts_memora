@@ -67,7 +67,7 @@ const base = { test: pub, meta: { badge: 'B', seriesTitle: 'Education', uid: 7 }
   console.log('5. Server trả đáp án + lời giải');
   render({ ...base, saved: {}, reveal: { answers: full.answers, pairQuestions: full.pairQuestions || [], explanations: expl } });
   ok(ev('TEST.answers') !== undefined, 'nhận đáp án');
-  const modal = $('modalBox').textContent;
+  const modal = $('modalBox').textContent + ' ' + [...$('modalBox').querySelectorAll('[data-count]')].map(e => e.getAttribute('data-count')).join(' ');   // số kết quả đếm tăng từ 0, giá trị cuối nằm ở data-count
   ok(/IELTS Band Score/.test(modal) && modal.includes(fx.expectedBand), `bảng kết quả hiện band ${fx.expectedBand}`);
   ok(ev('appState.tests[0].score') === fx.expectedScore, `điểm engine = điểm server (${fx.expectedScore})`);
   ev('closeModal()');

@@ -52,7 +52,7 @@ def kpi_row(items: list[tuple[str, str, str | None]], prefix: str = "") -> None:
 
 def progress_bar(done: int, total: int) -> str:
     pct = 0 if total <= 0 else max(0, min(100, round(done * 100 / total)))
-    return f'<div class="memora-bar"><i style="width:{pct}%"></i></div>'
+    return f'<div class="memora-bar" role="progressbar" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100"><i style="--p:{pct / 100:.3f}"></i></div>'
 
 
 QUESTION_TYPE_LABELS = {
