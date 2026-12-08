@@ -44,7 +44,7 @@ def reading_nav(cur) -> None:
     on_reading = cur == "reading"
     active = current_category(catalog)["id"] if on_reading else None
     with st.container(key="nav_reading"):
-        with st.expander("Reading", icon=":material/menu_book:", expanded=on_reading, key="nav_reading_exp"):
+        with st.expander("Reading", expanded=on_reading):
             for c in catalog["categories"]:
                 state = "active" if c["id"] == active else "idle"
                 with st.container(key=f"navsub-{c['id']}-{state}"):
