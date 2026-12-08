@@ -1,3 +1,63 @@
+/*! Hallmark · shape: app screen · genre: editorial · theme: brand (IELTS Memora blue) · redesign: full
+ * paper: oklch(98.4% 0.003 248) · accent: oklch(54.6% 0.215 263) · display: Be Vietnam Pro · body: Be Vietnam Pro
+ * nav: kept · signature: split-pane exam reader (kept) · states: hover, focus-visible, disabled, selected
+ * axes: light-dark/grotesk-sans/chromatic-blue · posture: app · contrast: pass · v2.0.0 */
+/*! Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, palette mapped to tokens; motion kept to spinner and dots */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --c-slate-50: 98.4% 0.003 0;
+  --c-slate-100: 96.8% 0.007 248;
+  --c-slate-200: 92.9% 0.013 256;
+  --c-slate-300: 86.9% 0.020 253;
+  --c-slate-400: 71.1% 0.035 257;
+  --c-slate-500: 55.4% 0.041 257;
+  --c-slate-600: 44.6% 0.037 257;
+  --c-slate-700: 37.2% 0.039 257;
+  --c-slate-800: 27.9% 0.037 260;
+  --c-slate-900: 20.8% 0.040 266;
+  --c-slate-950: 12.9% 0.041 265;
+  --c-blue-50: 97.0% 0.014 255;
+  --c-blue-100: 93.2% 0.032 256;
+  --c-blue-200: 88.2% 0.057 254;
+  --c-blue-300: 80.9% 0.096 252;
+  --c-blue-400: 71.4% 0.143 255;
+  --c-blue-500: 62.3% 0.188 260;
+  --c-blue-600: 54.6% 0.215 263;
+  --c-blue-700: 48.8% 0.217 264;
+  --c-blue-800: 42.4% 0.181 266;
+  --c-blue-900: 37.9% 0.138 266;
+  --c-blue-950: 28.2% 0.087 268;
+  --c-rose-50: 96.9% 0.015 12;
+  --c-rose-100: 94.1% 0.030 13;
+  --c-rose-200: 89.2% 0.056 10;
+  --c-rose-300: 81.0% 0.106 12;
+  --c-rose-400: 71.9% 0.169 13;
+  --c-rose-500: 64.5% 0.215 16;
+  --c-rose-600: 58.6% 0.222 18;
+  --c-rose-700: 51.4% 0.198 17;
+  --c-rose-800: 45.5% 0.171 14;
+  --c-rose-900: 41.0% 0.150 10;
+  --c-rose-950: 27.1% 0.101 12;
+  --c-emerald-50: 97.9% 0.021 166;
+  --c-emerald-100: 95.0% 0.051 163;
+  --c-emerald-200: 90.5% 0.089 164;
+  --c-emerald-300: 84.5% 0.130 165;
+  --c-emerald-400: 77.3% 0.153 163;
+  --c-emerald-500: 69.6% 0.149 162;
+  --c-emerald-600: 59.6% 0.127 163;
+  --c-emerald-700: 50.8% 0.105 166;
+  --c-emerald-800: 43.2% 0.086 167;
+  --c-emerald-900: 37.8% 0.073 169;
+  --c-emerald-950: 26.2% 0.049 173;
+  --c-white: 99% 0.004 250;
+  --c-black: 20% 0.03 265;
+}
+html, body { overflow-x: clip; }
+
+/* Nút bị khóa: nền, chữ và con trỏ đều đổi (không chỉ giảm độ đậm) */
+.btn-disabled:disabled { opacity: .35; cursor: not-allowed; filter: grayscale(1); color: color-mix(in oklab, currentColor 60%, transparent); background-color: color-mix(in oklab, currentColor 8%, transparent); }
+button:active:not(:disabled) { transform: translateY(1px); }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }

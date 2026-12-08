@@ -2,48 +2,67 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <meta name="description" content="Giao diện làm bài Reading IELTS trên máy: chia đôi màn hình, highlight, bấm giờ, chấm band tự động." />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orange Reader</title>
+  <title>IELTS Memora: làm bài Reading</title>
   <!-- Tailwind đã build sẵn (xem tools/tailwind/build.sh) -->
   <link rel="stylesheet" href="tailwind.css">
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Font không được chặn việc hiển thị: tải xong mới áp dụng (lỗi mạng thì dùng font hệ thống) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   <style>
+    /* Hallmark · shape: app screen · genre: editorial · theme: brand (IELTS Memora blue) · redesign: full
+     * paper: oklch(98.4% 0.003 248) · accent: oklch(54.6% 0.215 263) · display: Be Vietnam Pro · body: Be Vietnam Pro
+     * nav: kept · signature: split-pane exam reader (kept) · states: hover, active, focus-visible, disabled, selected
+     * axes: light-dark/grotesk-sans/chromatic-blue · posture: app · contrast: pass · v2.0.0 */
+    /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, palette mapped to tokens; motion kept to spinner and dots */
+    /* Token màu/font của engine (cùng bảng màu với assets/tokens.css; engine chạy trong iframe nên khai báo riêng) */
+    :root {
+      color-scheme: light;
+      --e-font: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --e-accent: oklch(54.6% 0.215 263);
+      --e-accent-ink: light-dark(oklch(48.8% 0.22 265), oklch(80.9% 0.1 251));
+      --e-rule: light-dark(oklch(92.9% 0.013 256), oklch(37% 0.04 257));
+      --e-panel: light-dark(oklch(97.6% 0.006 248 / .7), oklch(21% 0.04 262 / .5));
+      --e-field: oklch(70% 0.035 257); --e-ring: oklch(70% 0.035 257 / .35);
+      --e-thumb: light-dark(oklch(86.9% 0.02 252), oklch(44% 0.04 257));
+      --e-mark-ink: light-dark(oklch(27% 0.04 265), oklch(99% 0.004 250));
+      --e-hl-yellow: light-dark(oklch(92% 0.13 100), oklch(52% 0.11 85));
+      --e-hl-orange: light-dark(oklch(82% 0.13 60), oklch(50% 0.15 45));
+      --e-hl-red: light-dark(oklch(80% 0.1 20), oklch(46% 0.17 27));
+      --e-dot-yellow: oklch(87% 0.17 95); --e-dot-orange: oklch(75% 0.16 55); --e-dot-red: oklch(63% 0.22 27);
+      --e-dot-rim: oklch(99% 0.004 250 / .75);
+      --e-focus-bg: light-dark(oklch(54.6% 0.215 263 / .06), oklch(62.3% 0.2 259 / .15));
+    }
+    .dark { color-scheme: dark; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
     /* Khởi động: chưa nhận được đề thì không hiện khung trống (header "Orange/Reading"), chỉ hiện vòng chờ trên nền trong suốt */
     body.booting { background: transparent !important; }
     body.booting > header, body.booting > section, body.booting > #modalOverlay { visibility: hidden; }
     #bootLoader { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; z-index: 60; }
     body.booting #bootLoader { display: flex; }
-    #bootLoader i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(148,163,184,.35); border-top-color: #2563eb; animation: bootspin .8s linear infinite; }
+    #bootLoader i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--e-ring); border-top-color: var(--e-accent); animation: bootspin .8s linear infinite; }
     @keyframes bootspin { to { transform: rotate(360deg); } }
     /* Điện thoại: nút "Danh sách đề" chỉ còn mũi tên (trước đây bị ẩn hẳn dưới 640px) */
     .lbl-sm { display: none; }
     @media (min-width: 640px) { .lbl-sm { display: inline; } }
     /* Lời giải sau khi nộp */
-    details.expl { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; background: rgba(248,250,252,.7); font-size: 13px; line-height: 1.55; }
-    details.expl > summary { cursor: pointer; font-weight: 700; color: #1d4ed8; }
-    details.expl p { margin: 6px 0 0; }
-    .dark details.expl { border-color: #334155; background: rgba(15,23,42,.5); }
-    .dark details.expl > summary { color: #93c5fd; }
-    html, body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    details.expl { margin-top: 16px; border: 1px solid var(--e-rule); border-radius: 12px; padding: 8px 12px; background: var(--e-panel); font-size: 13px; line-height: 1.55; }
+    details.expl > summary { cursor: pointer; font-weight: 700; color: var(--e-accent-ink); }
+    details.expl p { margin: 8px 0 0; }
+    html, body { font-family: var(--e-font); }
     /* Tùy chỉnh thanh cuộn gọn gàng và hiệu ứng highlight văn bản */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .dark ::-webkit-scrollbar-thumb { background: #475569; }
-    mark.user-hl { color: #1e293b; padding: 0 1px; border-radius: 3px; cursor: pointer; }
-    mark.hl-yellow { background-color: #fef08a; }
-    mark.hl-orange { background-color: #fdba74; }
-    mark.hl-red    { background-color: #fca5a5; }
-    .dark mark.user-hl { color: #ffffff; }
-    .dark mark.hl-yellow { background-color: #a16207; }
-    .dark mark.hl-orange { background-color: #c2410c; }
-    .dark mark.hl-red    { background-color: #b91c1c; }
-    .hl-dot { width: 20px; height: 20px; border-radius: 9999px; border: 2px solid rgba(255,255,255,.75); transition: transform .12s; }
+    ::-webkit-scrollbar-thumb { background: var(--e-thumb); border-radius: 9999px; }
+    mark.user-hl { color: var(--e-mark-ink); padding: 0 1px; border-radius: 3px; cursor: pointer; }
+    mark.hl-yellow { background-color: var(--e-hl-yellow); }
+    mark.hl-orange { background-color: var(--e-hl-orange); }
+    mark.hl-red    { background-color: var(--e-hl-red); }
+    .hl-dot { width: 20px; height: 20px; border-radius: 9999px; border: 2px solid var(--e-dot-rim); transition: transform .12s; }
     .hl-dot:hover { transform: scale(1.18); }
     /* Chia đôi màn hình: khung bài đọc kéo được, mặc định hẹp hơn khung câu hỏi */
     @media (min-width: 768px) {
@@ -52,25 +71,22 @@
       #splitter { width: 10px; cursor: col-resize; touch-action: none; }
     }
     .inline-input {
-      border-bottom: 2px solid #94a3b8;
+      border-bottom: 2px solid var(--e-field);
       background: transparent;
-      padding: 2px 6px;
-      min-width: 110px;
+      padding: 4px 8px;
+      min-width: 112px;
       max-width: 180px;
       font-weight: 600;
-      transition: all 0.2s;
+      transition: border-color .2s, background-color .2s;
     }
     .inline-input:focus {
       outline: none;
-      border-bottom-color: #2563eb;
-      background-color: rgba(37, 99, 235, 0.06);
-    }
-    .dark .inline-input:focus {
-      background-color: rgba(59, 130, 246, 0.15);
+      border-bottom-color: var(--e-accent);
+      background-color: var(--e-focus-bg);
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased h-screen flex flex-col overflow-hidden booting">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased h-screen flex flex-col overflow-y-hidden booting">
   <div id="bootLoader"><i></i></div>
 
   <!-- ==================== HEADER ==================== -->
@@ -88,18 +104,18 @@
       </button>
 
       <button onclick="exitToLibrary()" title="Về danh sách đề" aria-label="Danh sách đề" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"/></svg>
+        <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"/></svg>
         <span class="lbl-sm">Danh sách đề</span>
       </button>
 
       <!-- Test Switcher (visible in test view) -->
       <div id="headerTestControls" class="hidden flex items-center gap-1.5 sm:gap-2 ml-1 sm:ml-2 pl-2 sm:pl-3 border-l border-slate-200 dark:border-slate-700">
-        <button id="btnPrevTest" onclick="goNeighbour('prev')" title="Đề trước" aria-label="Đề trước" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+        <button id="btnPrevTest" onclick="goNeighbour('prev')" title="Đề trước" aria-label="Đề trước" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition btn-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent">
+          <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <span id="testTitleBadge" class="text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></span>
-        <button id="btnNextTest" onclick="goNeighbour('next')" title="Đề sau" aria-label="Đề sau" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
+        <button id="btnNextTest" onclick="goNeighbour('next')" title="Đề sau" aria-label="Đề sau" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition btn-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent">
+          <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
         </button>
         <span id="answeredBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
           0 đã làm
@@ -109,12 +125,12 @@
 
     <!-- Center: Timer (visible in test view) -->
     <div id="timerBar" class="hidden flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-      <svg class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <svg aria-hidden="true" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       <span id="timerDisplay" class="font-mono font-bold text-sm sm:text-base tracking-tight">60:00</span>
       <span id="timerScope" class="hidden text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300"></span>
       <button id="btnToggleTimer" onclick="toggleTimer()" title="Tạm dừng / Tiếp tục" class="ml-1 p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-        <svg id="iconPause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-        <svg id="iconPlay" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+        <svg aria-hidden="true" id="iconPause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        <svg aria-hidden="true" id="iconPlay" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
       </button>
     </div>
 
@@ -128,8 +144,8 @@
       </div>
 
       <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Chế độ Sáng / Tối">
-        <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-        <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg aria-hidden="true" id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg aria-hidden="true" id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
       </button>
 
       <!-- Action Buttons (visible in test view) -->
@@ -165,7 +181,7 @@
       <div id="passagePane" class="md:block w-full min-w-0 h-full overflow-y-auto p-4 sm:p-6 lg:p-8 bg-white dark:bg-slate-900 md:border-r border-slate-200 dark:border-slate-800">
         <div class="max-w-3xl mx-auto">
           <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <span id="passageLabel" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+            <span id="passageLabel" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
               READING PASSAGE 1
             </span>
             <div class="flex items-center gap-2">
@@ -199,9 +215,9 @@
     <div id="hlTooltip" onmousedown="event.preventDefault()" style="display:none"
          class="fixed z-50 bg-slate-900 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-lg items-center gap-2 transform -translate-x-1/2">
       <span class="text-slate-300">Highlight</span>
-      <button type="button" onclick="applyHighlight('yellow')" title="Vàng" aria-label="Highlight vàng" class="hl-dot" style="background:#facc15"></button>
-      <button type="button" onclick="applyHighlight('orange')" title="Cam" aria-label="Highlight cam" class="hl-dot" style="background:#fb923c"></button>
-      <button type="button" onclick="applyHighlight('red')" title="Đỏ" aria-label="Highlight đỏ" class="hl-dot" style="background:#ef4444"></button>
+      <button type="button" onclick="applyHighlight('yellow')" title="Vàng" aria-label="Highlight vàng" class="hl-dot" style="background:var(--e-dot-yellow)"></button>
+      <button type="button" onclick="applyHighlight('orange')" title="Cam" aria-label="Highlight cam" class="hl-dot" style="background:var(--e-dot-orange)"></button>
+      <button type="button" onclick="applyHighlight('red')" title="Đỏ" aria-label="Highlight đỏ" class="hl-dot" style="background:var(--e-dot-red)"></button>
     </div>
 
     <!-- ==================== FOOTER NAVIGATOR ==================== -->
@@ -219,7 +235,7 @@
 
   <!-- ==================== CUSTOM MODAL (CONFIRM & RESULT) ==================== -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modalBox" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 shadow-2xl transform transition-all">
+    <div id="modalBox" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 shadow-2xl transform transition">
       <!-- Dynamic Modal Content -->
     </div>
   </div>
@@ -629,7 +645,7 @@
           <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">${TEST.title}</p>
           <p class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 mb-5">${scopeText}</p>
 
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">${PIDX === null ? 'Thời gian cho cả đề' : 'Thời gian cho passage này'}</div>
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${PIDX === null ? 'Thời gian cho cả đề' : 'Thời gian cho passage này'}</div>
           <div class="flex flex-wrap items-center gap-2 mb-2">
             ${presets.map(m => chip(String(m), m + ' phút')).join('')}
             ${chip('custom', 'Tùy chọn')}
@@ -732,7 +748,7 @@
             <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
               <div class="bg-slate-100 dark:bg-slate-800 px-4 py-2.5 font-extrabold text-sm text-center border-b border-slate-200 dark:border-slate-700">${group.boxTitle}</div>
               <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
                   <tr>${group.headers.map(h => `<th class="px-3 py-2.5 font-bold">${h}</th>`).join('')}</tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
@@ -753,7 +769,7 @@
                 <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-600 rounded-xl p-3.5 text-sm leading-relaxed text-center">
                   ${replaceInlineInputs(step)}
                 </div>
-                ${idx < group.steps.length - 1 ? `<div class="flex justify-center text-slate-400"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg></div>` : ''}
+                ${idx < group.steps.length - 1 ? `<div class="flex justify-center text-slate-400"><svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg></div>` : ''}
               `).join('')}
             </div>
           `;
@@ -813,7 +829,7 @@
         } else if (group.type === 'matching') {
           const legendHtml = group.legend ? `
             <div class="mb-4 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 rounded-xl p-3.5">
-              ${group.legendTitle ? `<h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300 mb-2">${group.legendTitle}</h5>` : ''}
+              ${group.legendTitle ? `<h5 class="text-xs font-extrabold text-blue-700 dark:text-blue-300 mb-2">${group.legendTitle}</h5>` : ''}
               <div class="space-y-1.5 text-xs sm:text-sm">
                 ${group.legend.map(l => `<div class="flex gap-2"><span class="font-extrabold text-blue-700 dark:text-blue-400 shrink-0">${l.key}</span><span>${l.text}</span></div>`).join('')}
               </div>
@@ -1126,7 +1142,7 @@
       if (pendingResult) { pendingResult = false; openResultModal(pendingTimeout); }
     }
     function showGrading() {
-      openModal(`<div class="text-center py-4"><div class="mx-auto mb-4" style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(148,163,184,.35);border-top-color:#2563eb;animation:bootspin .8s linear infinite"></div>
+      openModal(`<div class="text-center py-4"><div class="mx-auto mb-4" style="width:34px;height:34px;border-radius:50%;border:3px solid var(--e-ring);border-top-color:var(--e-accent);animation:bootspin .8s linear infinite"></div>
         <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đang chấm điểm…</h3></div>`);
     }
     // Nếu 7 giây chưa thấy đáp án, gửi lại yêu cầu (tối đa 3 lần) rồi báo lỗi
@@ -1172,7 +1188,7 @@
       openModal(`
         <div class="text-center">
           <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
           <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Nộp ${what}?</h3>
           <p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
@@ -1245,11 +1261,11 @@
           </div>` : '<div class="mb-6"></div>';
       const leftCard = PIDX === null ? `
             <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase">IELTS Band Score</div>
+              <div class="text-xs font-semibold text-blue-600 dark:text-blue-400">IELTS Band Score</div>
               <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">${r.band}</div>
             </div>` : `
             <div class="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase">Độ chính xác</div>
+              <div class="text-xs font-semibold text-blue-600 dark:text-blue-400">Độ chính xác</div>
               <div class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mt-1">${pct}<span class="text-lg font-bold opacity-70">%</span></div>
             </div>`;
 
@@ -1262,7 +1278,7 @@
           <div class="grid grid-cols-2 gap-3 mb-5">
             ${leftCard}
             <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Số câu đúng</div>
+              <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Số câu đúng</div>
               <div class="text-4xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">${r.score}<span class="text-lg font-bold opacity-70">/${r.total}</span></div>
             </div>
           </div>

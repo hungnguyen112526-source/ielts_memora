@@ -12,9 +12,9 @@ streamlit run app.py
 Lần đầu mở web, bấm **Tạo tài khoản**. Dữ liệu người dùng nằm trong file `memora.db` (SQLite, tự tạo).
 Muốn đặt file ở chỗ khác: `MEMORA_DB=/duong/dan/memora.db streamlit run app.py`.
 
-Giao diện làm bài dùng Tailwind CSS đã build sẵn (`engine/reader/tailwind.css`) và font Inter từ Google Fonts (không tải được thì dùng font hệ thống). Sửa class trong `engine/reader/index.html` thì chạy lại `tools/tailwind/build.sh` (cần Node).
+Giao diện làm bài dùng Tailwind CSS đã build sẵn (`engine/reader/tailwind.css`) và font Be Vietnam Pro từ Google Fonts (không tải được thì dùng font hệ thống). Bảng màu Tailwind của engine đọc từ biến `--c-*` (`tools/tailwind/palette.js`, `input.css`). Sửa class trong `engine/reader/index.html` thì chạy lại `tools/tailwind/build.sh` (cần Node).
 
-Giao diện chung (màu, thẻ, sidebar, đăng nhập) nằm trong `core/ui.py` và `.streamlit/config.toml`; logo ở `assets/`. Màn làm bài chiếm trọn chiều cao cửa sổ, các nút Danh sách đề / Đề trước / Đề sau nằm ngay trong header của engine. Yêu cầu Streamlit từ 1.52.
+Giao diện chung: token màu/font ở `assets/tokens.css`, quy tắc CSS ở `assets/memora.css` (nạp bởi `core/ui.py`), màu theme Streamlit ở `.streamlit/config.toml`; logo ở `assets/`. Màn làm bài chiếm trọn chiều cao cửa sổ, các nút Danh sách đề / Đề trước / Đề sau nằm ngay trong header của engine. Yêu cầu Streamlit từ 1.52.
 
 ## Cấu trúc
 

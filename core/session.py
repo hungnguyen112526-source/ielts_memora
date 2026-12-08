@@ -123,9 +123,7 @@ LOGIN_CSS = """
 .st-key-card-login [data-testid="stAlert"] { border-radius: 14px; }
 .memora-hint { text-align: center; border: 0; background: color-mix(in srgb, currentColor 5%, transparent); border-radius: 14px;
   padding: .65rem .9rem; font-size: .85rem; opacity: .85; margin-top: 1rem; }
-.memora-perks { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 1.3rem; opacity: .7; font-size: .82rem; font-weight: 600; }
-.memora-perks span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--m-accent); margin-right: 7px; vertical-align: middle; }
+.memora-perks { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; margin-top: 1.3rem; color: var(--color-muted); font-size: .85rem; font-weight: 500; }
 @media (max-width: 640px) { .block-container, [data-testid="stMainBlockContainer"] { padding-top: 3.6rem; } }
 </style>
 """
