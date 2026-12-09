@@ -20,9 +20,9 @@ with st.container(key="card-profile"):
 section("Đổi mật khẩu")
 with st.container(key="card-password"):
     with st.form("change_password"):
-        old = st.text_input("Mật khẩu hiện tại", type="password")
-        new = st.text_input("Mật khẩu mới", type="password", help="Ít nhất 8 ký tự.")
-        confirm = st.text_input("Nhập lại mật khẩu mới", type="password")
+        old = st.text_input("Mật khẩu hiện tại", type="password", autocomplete="current-password")
+        new = st.text_input("Mật khẩu mới", type="password", help="Ít nhất 8 ký tự.", autocomplete="new-password")
+        confirm = st.text_input("Nhập lại mật khẩu mới", type="password", autocomplete="new-password")
         go = st.form_submit_button("Đổi mật khẩu", type="primary")
 
     if go:

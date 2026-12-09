@@ -29,7 +29,11 @@ def _init_db() -> bool:
 
 _init_db()
 inject_css()
-st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "icon.svg"), size="large")
+try:                                                    # logo đúng màu theo theme đang chọn trong Streamlit (không theo hệ điều hành)
+    _dark = st.context.theme.type == "dark"
+except Exception:
+    _dark = False
+st.logo(str(ASSETS / ("logo-dark.svg" if _dark else "logo.svg")), icon_image=str(ASSETS / "icon.svg"), size="large")
 
 user = current_user(check=True)
 
@@ -89,6 +93,18 @@ else:
 
     with st.sidebar:
         nav_slot = st.container(key="side_nav")
+        # Điện thoại: bấm một mục điều hướng thì tự đóng sidebar (st.page_link và nút mục con không tự đóng như menu mặc định).
+        st.html("""<script>(function () {
+  if (window.__memoraNavClose) return; window.__memoraNavClose = true;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-testid="stSidebar"] .st-key-side_nav a, [data-testid="stSidebar"] .st-key-side_nav button');
+    if (!t || !window.matchMedia('(max-width: 768px)').matches) return;
+    setTimeout(function () {
+      var c = document.querySelector('[data-testid="stSidebarCollapseButton"] button') || document.querySelector('[data-testid="stSidebarCollapseButton"]');
+      if (c) c.click();
+    }, 180);
+  }, true);
+})();</script>""", unsafe_allow_javascript=True)
         with st.container(key="side_foot"):
             st.caption("Đổi giao diện sáng/tối: menu ⋮ góc trên phải → Settings → Theme.")
         shown = user["display_name"] or user["username"]

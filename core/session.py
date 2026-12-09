@@ -161,10 +161,10 @@ def login_view() -> None:
 
             with tab_reg:
                 with st.form("register_form"):
-                    r_user = st.text_input("Tên đăng nhập", help="3–30 ký tự: chữ, số, _ hoặc .", key="reg_user")
-                    r_name = st.text_input("Tên hiển thị", key="reg_name")
-                    r_pw = st.text_input("Mật khẩu", type="password", help="Ít nhất 8 ký tự.", key="reg_pw")
-                    r_pw2 = st.text_input("Nhập lại mật khẩu", type="password", key="reg_pw2")
+                    r_user = st.text_input("Tên đăng nhập", help="3–30 ký tự: chữ, số, _ hoặc .", key="reg_user", autocomplete="username")
+                    r_name = st.text_input("Tên hiển thị", key="reg_name", autocomplete="name")
+                    r_pw = st.text_input("Mật khẩu", type="password", help="Ít nhất 8 ký tự.", key="reg_pw", autocomplete="new-password")
+                    r_pw2 = st.text_input("Nhập lại mật khẩu", type="password", key="reg_pw2", autocomplete="new-password")
                     created = st.form_submit_button("Tạo tài khoản", type="primary", width="stretch")
                 if created:
                     ok, msg, uid = auth.register(r_user.strip(), r_name, r_pw, r_pw2)

@@ -4,6 +4,7 @@ Màu lấy từ biến CSS --m-* và đổi theo theme sáng/tối của Streaml
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -13,15 +14,19 @@ FONT_URL = ("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;50
             "&subset=vietnamese&display=swap")
 
 
+def _stamp() -> float:
+    return max((ASSETS / n).stat().st_mtime for n in ("memora.css", "tokens.css"))
+
+
 @st.cache_resource
-def _css_bundle() -> str:
+def _css_bundle(stamp: float) -> str:
     """Nội dung 3 file: memora.css (dòng đầu là dấu Hallmark) + tokens. Đọc một lần mỗi tiến trình."""
     return "".join((ASSETS / n).read_text(encoding="utf-8") for n in ("memora.css", "tokens.css"))
 
 
 def inject_css() -> None:
     """Màu sáng/tối do trình duyệt chọn bằng light-dark() theo color-scheme của theme Streamlit (xem assets/tokens.css)."""
-    st.markdown(f'<style>@import url("{FONT_URL}");{_css_bundle()}</style>', unsafe_allow_html=True)
+    st.markdown(f'<style>@import url("{FONT_URL}");{_css_bundle(_stamp())}</style>', unsafe_allow_html=True)
 
 
 def esc(x) -> str:
@@ -42,12 +47,21 @@ def section(title: str, note: str = "") -> None:
     st.markdown(f'<div class="memora-section">{esc(title)}</div>', unsafe_allow_html=True)
 
 
+def _kpi_html(label: str, value: str, note: str | None) -> str:
+    """Thẻ số. Giá trị nguyên (hoặc %) đếm tăng bằng CSS @property; giá trị thập phân hiện sẵn."""
+    m = re.fullmatch(r"(\d+)(%?)", value)
+    val = (f'<span class="kpi-count" style="--kn:{m.group(1)}" aria-hidden="true"></span>{m.group(2)}'
+           f'<span class="sr-only">{esc(value)}</span>') if m else esc(value)
+    tip = f' title="{esc(note)}"' if note else ""
+    return f'<div class="kpi"{tip}><div class="kpi-label">{esc(label)}</div><div class="kpi-val">{val}</div></div>'
+
+
 def kpi_row(items: list[tuple[str, str, str | None]], prefix: str = "") -> None:
     """items: (nhãn, giá trị, ghi chú hiện khi rê chuột) → một hàng thẻ số."""
     cols = st.columns(len(items))
     for i, (col, (label, value, note)) in enumerate(zip(cols, items)):
         with col.container(key=f"card-kpi-{prefix}{i}"):
-            st.metric(label, value, help=note)
+            st.html(_kpi_html(label, value, note))
 
 
 def progress_bar(done: int, total: int) -> str:

@@ -90,19 +90,24 @@ if doing:
                     st.switch_page("views/reading.py")
 
 # ---- Band theo thời gian ----
-if len(attempts) >= 2:
+# Từ 4 lần trở lên mới vẽ đường xu hướng; ít hơn thì dùng thẻ số (2 điểm không tạo thành xu hướng).
+if len(attempts) >= 4:
     section("Band theo từng lần làm")
     with st.container(key="card-chart"):
-        df = pd.DataFrame({
-            "Lần": list(range(1, len(attempts) + 1)),
-            "Band": [float(a["band"]) for a in reversed(attempts)],
-        })
+        series = [float(a["band"]) for a in reversed(attempts)]
+        df = pd.DataFrame({"Lần": list(range(1, len(series) + 1)), "Band": series})
         chart = (alt.Chart(df).mark_line(point=True, color="#2563eb", strokeWidth=3)
                  .encode(x=alt.X("Lần:O", axis=alt.Axis(labelAngle=0)),
                          y=alt.Y("Band:Q", scale=alt.Scale(domain=[0, 9]), axis=alt.Axis(tickCount=9)),
                          tooltip=["Lần", "Band"])
                  .properties(height=240))
         st.altair_chart(chart, width="stretch")
+        st.caption(f"Band {series[0]:.1f} ở lần đầu, {series[-1]:.1f} ở lần gần nhất, cao nhất {max(series):.1f}.")
+elif len(attempts) >= 2:
+    section("Band theo từng lần làm", "Làm thêm vài lần nữa để xem biểu đồ xu hướng.")
+    first, last = float(attempts[-1]["band"]), float(attempts[0]["band"])
+    kpi_row([("Lần đầu", f"{first:.1f}", None), ("Gần nhất", f"{last:.1f}", None),
+             ("Thay đổi", f"{last - first:+.1f}", "Gần nhất trừ lần đầu")], prefix="t")
 
 # ---- Passage lẻ ----
 if passage_attempts:
